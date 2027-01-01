@@ -15,6 +15,7 @@ device_id=os.environ.get('HM42_DEVICE_ID','CLOCK').upper()
 if not re.fullmatch('CLOCK|[0-9A-F]{6}',device_id):
     raise ValueError('HM42_DEVICE_ID must be six hexadecimal digits')
 device_name='HM42-'+device_id
+(out/'device.h').write_text(f'#define HM42_DEVICE_NAME "{device_name}"\n',encoding='ascii')
 def run(tool,*args):
     args=[str(a).replace('\\','/') for a in args]
     p=subprocess.run([tools/('arm-none-eabi-'+tool+'.exe'),*args],capture_output=True)

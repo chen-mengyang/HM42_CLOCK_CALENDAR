@@ -12,20 +12,20 @@
 volatile uint32_t diag[16];
 static bool started, advertising, connected, synced;
 static uint8_t con;
-static timer_hnd tick, close_link;
-static bool receiving;
+static timer_hnd tick, transfer_timer;
+static bool chunk_seen;
 static void cancel(timer_hnd *id){
     if(*id!=EASY_TIMER_INVALID_TIMER)app_easy_timer_cancel(*id);
     *id=EASY_TIMER_INVALID_TIMER;
 }
-static void close_cb(void){
-    close_link=EASY_TIMER_INVALID_TIMER;
-    if(connected && receiving){
-        receiving=false;
-        close_link=app_easy_timer(3000,close_cb);
-        return;
+// Only an unfinished frame expires. The phone owns the connection lifetime.
+static void check_transfer(void){
+    transfer_timer=EASY_TIMER_INVALID_TIMER;
+    if(chunk_seen){
+        chunk_seen=false;
+        transfer_timer=app_easy_timer(3000,check_transfer);
     }
-    if(connected)app_easy_gap_disconnect(con);
+    if(transfer_timer==EASY_TIMER_INVALID_TIMER)screen_abort();
 }
 void sync_advertise(void){
     if(advertising||connected)return;
@@ -37,7 +37,7 @@ void sync_advertise(void){
     app_easy_gap_undirected_advertise_start();
 }
 void user_app_init(void){
-    tick=close_link=EASY_TIMER_INVALID_TIMER;
+    tick=transfer_timer=EASY_TIMER_INVALID_TIMER;
     diag[0]=0x484d3432;
     default_app_on_init();
 }
@@ -50,9 +50,7 @@ void user_app_adv_start(void){
 }
 void user_app_connection(uint8_t idx,struct gapc_connection_req_ind const *param){
     advertising=false;connected=true;con=idx;
-    receiving=false;
     default_app_on_connection(idx,param);
-    close_link=app_easy_timer(4500,close_cb);
     diag[2]++;
 }
 void user_app_adv_undirect_complete(uint8_t status){
@@ -61,7 +59,7 @@ void user_app_adv_undirect_complete(uint8_t status){
 void user_app_disconnect(struct gapc_disconnect_ind const *param){
     (void)param;
     connected=false;advertising=false;
-    cancel(&close_link);
+    cancel(&transfer_timer);
     screen_abort();
     sync_advertise();
 }
@@ -89,10 +87,8 @@ static bool set_time(const uint8_t *v,unsigned n){
     }
     if(!screen_set(days,v)){cancel(&next);return false;}
     cancel(&tick);tick=next;
-    synced=true;receiving=false;
+    synced=true;
     diag[3]++;
-    cancel(&close_link);
-    close_link=app_easy_timer(500,close_cb);
     return true;
 }
 void user_catch_rest_hndl(ke_msg_id_t const id,void const *param,ke_task_id_t const dest,ke_task_id_t const src){
@@ -100,13 +96,25 @@ void user_catch_rest_hndl(ke_msg_id_t const id,void const *param,ke_task_id_t co
     if(id!=CUSTS1_VAL_WRITE_IND)return;
     const struct custs1_val_write_ind *m=param;
     if(!connected || m->conidx!=con)return;
-    bool ok;
+    bool ok,busy=false;
     if(m->handle==HM_DATA){
         bool start=m->length>=2 && m->value[0]==255 && m->value[1]==255;
-        ok=screen_receive(m->value,m->length,start);
-        if(ok)receiving=true;
-        if(!start)return;
+        if(!start){
+            if(screen_receive(m->value,m->length,false))chunk_seen=true;
+            else {cancel(&transfer_timer);screen_abort();}
+            return;
+        }
+        cancel(&transfer_timer);
+        busy=screen_queued();
+        ok=!busy && screen_receive(m->value,m->length,true);
+        if(ok){
+            chunk_seen=false;
+            transfer_timer=app_easy_timer(3000,check_transfer);
+            ok=transfer_timer!=EASY_TIMER_INVALID_TIMER;
+        }
+        if(!ok)screen_abort();
     }else if(m->handle==HM_SYNC){
+        cancel(&transfer_timer);
         ok=set_time(m->value,m->length);
         if(!ok)screen_abort();
     }else return;
@@ -116,6 +124,9 @@ void user_catch_rest_hndl(ke_msg_id_t const id,void const *param,ke_task_id_t co
     ack->handle=HM_ACK;
     ack->length=12;
     if(ok)memcpy(ack->value,m->value,12);
-    else memset(ack->value,0,12);
+    else {
+        memset(ack->value,0,12);
+        if(busy)memcpy(ack->value,"BUSY",4);
+    }
     ke_msg_send(ack);
 }

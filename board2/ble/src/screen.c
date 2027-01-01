@@ -6,6 +6,7 @@
 #define H(addr) (*(volatile u16 *)(addr))
 #define res diag
 #include "../../calendar/layout.h"
+#include "../out/device.h"
 #include "dashboard.h"
 #include "transfer.h"
 #include "../../calendar/panel_io.h"
@@ -16,10 +17,11 @@ void select_layout(int a,int b){(void)a;(void)b;}
 enum job {IDLE,DAY=4,PROMPT,ALBUM};
 static enum job pending;
 static bool ready,valid,album;
-static u8 card[CARD_SIZE];
-static unsigned elapsed;
+static u8 card[AGENDA_SIZE];
 static timer_hnd work;
 static unsigned polls;
+// Last measurement for SWD diagnostics. 0 unavailable, 3600 full scale.
+static volatile unsigned calendar_battery_mv;
 static void drive(void);
 static void queue(enum job mode){
     pending=mode;
@@ -66,7 +68,11 @@ static void drive(void){
     pending=IDLE;
     diag[10]=mode;diag[11]=mode;polls=0;
     if(mode==PROMPT)prompt();
-    else if(mode==DAY && !render_dashboard(card,elapsed)){done(5);return;}
+    else if(mode==DAY){
+        // Sample at rest, before powering the panel's charge pump.
+        calendar_battery_mv=measure_battery_mv();
+        if(!render_dashboard(card,calendar_battery_mv)){done(5);return;}
+    }
     arch_set_sleep_mode(ARCH_SLEEP_OFF);
     epd_hw_open();gpio_config(0x11,0x300,0);gpio_config(0x20,0x200,0);
     epd_power(1);pause_ms(20);epd_reset(1);pause_ms(20);
@@ -98,6 +104,7 @@ void screen_abort(void){
     rx.mode=0;
     if(pending)queue(pending);
 }
+bool screen_queued(void){return pending!=IDLE;}
 bool screen_receive(const u8 *p,unsigned n,bool start){
     // An active panel refresh has already consumed both buffers. A queued
     // image, however, still needs them and may not be overwritten.
@@ -107,10 +114,15 @@ bool screen_receive(const u8 *p,unsigned n,bool start){
 bool screen_set(unsigned days,const u8 *stamp){
     if(!frame_ready(stamp))return false;
     album=rx.mode==PHOTO;
-    if(rx.mode==CARD)memcpy(card,fb_bw,sizeof card);
-    else memset(card,0,sizeof card);
+    // A plain FF01 write adjusts the clock without replacing stored events.
+    // Select the format from the verified frame, never from user flag bits.
+    if(rx.mode && !album){
+        bool extended=rx.mode==AGENDA;
+        unsigned size=extended ? AGENDA_SIZE : CARD_SIZE;
+        memcpy(card,fb_bw,size);
+        card[0]=(card[0] & 1) | (extended ? EXTENDED_AGENDA : 0);
+    }
     rx.mode=0;
-    elapsed=0;
     valid=true;
     hour=stamp[5];minute=stamp[6];
     diag[5]=days;diag[6]=hour*100+minute;diag[15]=0;
@@ -128,7 +140,7 @@ void screen_minute(void){
             hour=0;
             date_inc();
             if(year>2051){valid=false;queue(PROMPT);return;}
-            ldate_inc();diag[5]++;elapsed++;
+            ldate_inc();diag[5]++;
             queue(DAY);
         }
     }
