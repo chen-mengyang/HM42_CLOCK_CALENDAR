@@ -1,6 +1,8 @@
 # Vendor SDK, host tools and upstream checkouts (HMCLOCK is pinned separately)
 /DA145xx_SDK/
 /tools/
+# The WeChat project tracks these files under docs/wechat-materials/.
+/wechat-materials/
 /refs/*
 !/refs/HMCLOCK
 *.zip
