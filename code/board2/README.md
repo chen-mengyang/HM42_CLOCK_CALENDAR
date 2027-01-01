@@ -20,9 +20,9 @@ panel.c 通过软复位后读 0x2F，两种内部偏置均返回 0x21。黑白�
 
 在工程根目录用 PowerShell 运行。使用 e² studio 附带的 SEGGER Commander 和 GNU Arm 10。实际 SRAM 在 0x07FC0000。新板已恢复 SEGGER 驱动，无需再次修改驱动。
 
-    ./board2/build.ps1 panel
-    ./board2/test.ps1
-    powershell.exe -NoProfile -ExecutionPolicy Bypass -File board2/camera.ps1
+    ./code/board2/build.ps1 panel
+    ./code/board2/test.ps1
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File code/board2/camera.ps1
 
 首次实测使用 link.ps1 分步启动、确认握手、触发刷新并读回状态。test.ps1 将这些步骤合并，尚未再次整套运行。若连接失败，在测试脚本开始尝试时给价签重新上电。刷新期间保持电源稳定。此测试仅在 RAM 运行，重新上电后由 Flash 中的固件启动。
 

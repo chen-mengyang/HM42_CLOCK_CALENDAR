@@ -3,7 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from xml.etree import ElementTree as ET
 os.chdir(Path(__file__).resolve().parent)
-sdk=Path('../../DA145xx_SDK/6.0.22.1401/sdk').resolve()
+sdk=Path('../../../DA145xx_SDK/6.0.22.1401/sdk').resolve()
 example=sdk.parent/'projects/target_apps/ble_examples/ble_app_peripheral'
 uv=example/'Keil_5'
 target=ET.parse(uv/'ble_app_peripheral.uvprojx').find('.//Target')

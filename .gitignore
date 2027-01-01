@@ -4,13 +4,14 @@
 # The WeChat project tracks these files under docs/wechat-materials/.
 /wechat-materials/
 /refs/*
-!/refs/HMCLOCK
+/HM42_Film/
+/E-link420-Front-LISHI+-+09_stls/
 *.zip
 
 # Local device data and J-Link sessions
-/board2/stock_board2/
-/board2/backup_*/
-/board2/screen_*.jpg
+/code/board2/stock_board2/
+/code/board2/backup_*/
+/code/board2/screen_*.jpg
 *.jlink
 *.log
 *.pem
@@ -25,22 +26,17 @@
 *.bin
 *.o
 *.sha256
-/board2/ble/out/
-/board2/ble/local-wechat-v4/
-/board2/ble/local-wechat-v5/
-/board2/ble/local-wechat-v6/
-/board2/ble/local-wechat-v7/
-/board2/ble/local-wechat-v8/
-/board2/ble/local-wechat-v9/
-/board2/calendar/hmtime.inc
-/board2/calendar/*.png
-/board2/ble/previous-v2/*
-!/board2/ble/previous-v2/slot.bin
-/board2/ble/release-qr-v3/*
-!/board2/ble/release-qr-v3/hm42.bin
-!/board2/ble/release-qr-v3/slot.bin
-!/board2/ble/release-qr-v3/startup.png
-!/board2/ble/release-qr-v3/slot.h
+/code/board2/ble/out/
+/code/board2/ble/local-wechat-*/
+/code/board2/calendar/hmtime.inc
+/code/board2/calendar/*.png
+/code/board2/ble/previous-v2/*
+!/code/board2/ble/previous-v2/slot.bin
+/code/board2/ble/release-qr-v3/*
+!/code/board2/ble/release-qr-v3/hm42.bin
+!/code/board2/ble/release-qr-v3/slot.bin
+!/code/board2/ble/release-qr-v3/startup.png
+!/code/board2/ble/release-qr-v3/slot.h
 
 __pycache__/
 *.pyc

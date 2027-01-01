@@ -3,7 +3,7 @@ $dir=$PSScriptRoot
 function Invoke-Link([string[]]$lines, [int]$SpeedKHz=5000) {
     $cmd="$dir/job.jlink"
     @('si SWD',"speed $SpeedKHz",'device DA14585','connect')+$lines+@('q') | Set-Content $cmd -Encoding ascii
-    $log= & "$dir/../tools/renesas_link/ARM/Segger/JLink.exe" -NoGui 1 -ExitOnError 1 -CommanderScript $cmd
+    $log= & "$dir/../../tools/renesas_link/ARM/Segger/JLink.exe" -NoGui 1 -ExitOnError 1 -CommanderScript $cmd
     $log | Set-Content "$dir/last.log"
     if($LASTEXITCODE -ne 0 -or !($log -match 'Cortex-M0 identified') -or $log -match 'Error occurred|Cannot connect|Could not read memory'){throw ($log[-9..-1] -join [Environment]::NewLine)}
     $log

@@ -15,7 +15,7 @@
 
 ## 构建
 
-从根目录按[构建说明](../../README.md)安装依赖。以下命令在本目录执行。设备编号可以指定六位十六进制数字，省略则沿用 HM42-CLOCK。设备名称和二维码随构建生成。三种开机码任选一种。
+从根目录按[构建说明](../../../README.md)安装依赖。以下命令在本目录执行。设备编号可以指定六位十六进制数字，省略则沿用 HM42-CLOCK。设备名称和二维码随构建生成。三种开机码任选一种。
 
 1. 不设码路径时，开机显示设备名二维码。先打开小程序，再点「扫标签」。
 2. 在 PowerShell 中将 `$env:HM42_WECHAT_PREVIEW` 设为开发者工具导出的预览 PNG 绝对路径。使用微信「扫一扫」打开测试版。预览有时效且受微信账号权限限制，保存包含此码的固件时应与源码分开，避免公开。
@@ -23,7 +23,7 @@
 
 ```powershell
 $env:HM42_DEVICE_ID = '123456'   # 示例，改成设备编号
-$env:HM42_WECHAT_PREVIEW = (Resolve-Path ../../../hm_epaper_wechat/.cache/preview.png).Path
+$env:HM42_WECHAT_PREVIEW = (Resolve-Path ../../../../hm_epaper_wechat/.cache/preview.png).Path
 python build.py
 python test_calendar_days.py
 python test_dashboard.py

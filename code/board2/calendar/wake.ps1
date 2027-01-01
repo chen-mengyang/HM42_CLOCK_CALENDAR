@@ -1,5 +1,5 @@
 # Catch this board's stock firmware on power-up, then start the live calendar.
-# Only the small board2/read.bin SRAM probe runs before the normal loader.
+# Only the small code/board2/read.bin SRAM probe runs before the normal loader.
 param([int]$WaitSeconds=300, [switch]$KeepCalendar)
 . "$PSScriptRoot/../link.ps1"
 $ErrorActionPreference='Stop'
