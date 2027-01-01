@@ -1,0 +1,43 @@
+# Vendor SDK, host tools and upstream checkouts (HMCLOCK is pinned separately)
+/DA145xx_SDK/
+/tools/
+/refs/*
+!/refs/HMCLOCK
+*.zip
+
+# Local device data and J-Link sessions
+/board2/stock_board2/
+/board2/backup_*/
+/board2/screen_*.jpg
+*.jlink
+*.log
+*.pem
+*.key
+*.pfx
+.env
+.env.*
+
+# Generated firmware, render buffers and temporary builds
+*.elf
+*.map
+*.bin
+*.o
+*.sha256
+/board2/ble/out/
+/board2/calendar/hmtime.inc
+/board2/calendar/*.png
+/board2/ble/previous-v2/*
+!/board2/ble/previous-v2/slot.bin
+/board2/ble/release-qr-v3/*
+!/board2/ble/release-qr-v3/hm42.bin
+!/board2/ble/release-qr-v3/slot.bin
+!/board2/ble/release-qr-v3/startup.png
+!/board2/ble/release-qr-v3/slot.h
+
+__pycache__/
+*.pyc
+.venv/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

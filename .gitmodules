@@ -1,0 +1,3 @@
+[submodule "refs/HMCLOCK"]
+	path = refs/HMCLOCK
+	url = https://github.com/tpunix/HMCLOCK.git
