@@ -27,13 +27,13 @@ summary{cursor:pointer}#badge{background:#eeefe9;border-radius:20px;padding:4px 
 <article>
 <div style="display:flex;align-items:center;justify-content:space-between"><h1>蓝牙校时</h1><span id="badge">等待连接</span></div>
 <section><div><small>本机时间</small><small id="zone"></small></div><div id="time">--:--:--</div><div id="date"></div></section>
-<p id="state" role="status" aria-live="polite">点下方按钮，允许浏览器查找附近的设备，在弹窗中选择 HM42-CLOCK。无需在系统设置里配对。</p>
+<p id="state" role="status" aria-live="polite">点下方按钮，允许浏览器查找附近的设备，在弹窗中选择屏幕上以 HM42- 开头的设备。无需在系统设置里配对。</p>
 <button id="go" type="button"><svg width="18" height="22" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6L16 18L10 23V1L16 6L3 18"/></svg><b id="action">连接并校时</b></button>
-<footer><span>HM42-CLOCK</span><span>无需注册 · 本机直连</span></footer>
+<footer><span>HM42</span><span>无需注册 · 本机直连</span></footer>
 <details id="diag" hidden><summary>查看错误详情</summary><span id="reason"></span></details>
 </article>
 <details><summary>安卓手机没有弹出蓝牙列表？</summary><p>请用 Chrome 完整打开本页，开启手机蓝牙。在系统设置 → 应用 → Chrome → 权限中允许“附近的设备”。部分系统还要求打开定位服务并允许 Chrome 使用位置。返回本页重新加载后再点连接。</p></details>
-<details><summary>找不到设备？</summary><p>确认已开启蓝牙，并让墨水屏靠近电脑或手机。刚上电时持续等待连接，校时后每逢整十分钟开放约 30 秒。请先关闭其他占用设备的蓝牙连接。</p><p>使用支持 Web Bluetooth 的 Chrome 或 Edge。电脑可在本地打开，手机访问网页需使用 HTTPS。微信内置浏览器不适用。</p></details>
+<details><summary>找不到设备？</summary><p>确认已开启蓝牙，并让墨水屏靠近电脑或手机。刚上电时持续等待连接，新版校时后仍可搜索，旧版每逢整十分钟开放约 30 秒。请先关闭其他占用设备的蓝牙连接。</p><p>使用支持 Web Bluetooth 的 Chrome 或 Edge。电脑可在本地打开，手机访问网页需使用 HTTPS。微信内置浏览器不适用。</p></details>
 </main>
 <script>
 'use strict';
@@ -61,8 +61,8 @@ async function sync(){
  el('diag').hidden=true;
  el('go').disabled=true;
  try{
-  show('请选择设备','请在浏览器的蓝牙弹窗中选择 HM42-CLOCK，然后确认连接。');
-  device=await navigator.bluetooth.requestDevice({filters:[{name:'HM42-CLOCK'}],optionalServices:[0xff00]});
+  show('请选择设备','请在浏览器的蓝牙弹窗中选择屏幕上的 HM42 设备，然后确认连接。');
+  device=await navigator.bluetooth.requestDevice({filters:[{name:'HM42-CLOCK'},{namePrefix:'HM42-',services:[0xff00]}],optionalServices:[0xff00]});
   step='连接设备';
   show('正在连接','正在连接墨水屏，请保持设备在附近。');
   const gatt=await device.gatt.connect();
@@ -88,7 +88,7 @@ async function sync(){
  }catch(e){
   el('diag').hidden=false;
   el('reason').textContent=[step,e.name,e.message].join(' · ');
-  const msg=({NotFoundError:!device?'未选择设备。若未弹出列表，请开启蓝牙并允许 Chrome 访问“附近的设备”，再重试。':step==='查找校时服务'?'未找到校时服务，请确认所选设备是 HM42-CLOCK。':step+'失败，请重新连接。',
+  const msg=({NotFoundError:!device?'未选择设备。若未弹出列表，请开启蓝牙并允许 Chrome 访问“附近的设备”，再重试。':step==='查找校时服务'?'未找到校时服务，请核对名称是否与屏幕上的 HM42 设备一致。':step+'失败，请重新连接。',
    NetworkError:'蓝牙连接中断，请靠近墨水屏后重试。',SecurityError:'蓝牙访问被阻止。请用 Chrome 打开 HTTPS 页面，检查蓝牙权限。',
    NotAllowedError:'请允许浏览器访问附近的设备后重试。'})[e.name];
   show('未同步',msg||e.message,'err');el('action').textContent='重新连接';

@@ -26,6 +26,7 @@
 *.o
 *.sha256
 /board2/ble/out/
+/board2/ble/local-wechat-v4/
 /board2/calendar/hmtime.inc
 /board2/calendar/*.png
 /board2/ble/previous-v2/*

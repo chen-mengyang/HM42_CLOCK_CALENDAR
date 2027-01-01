@@ -11,6 +11,10 @@ assert target.findtext('TargetName')=='DA14585'
 tools=Path('C:/Program Files (x86)/GNU Arm Embedded Toolchain/10 2021.10/bin')
 out=Path('out')
 out.mkdir(exist_ok=True)
+device_id=os.environ.get('HM42_DEVICE_ID','CLOCK').upper()
+if not re.fullmatch('CLOCK|[0-9A-F]{6}',device_id):
+    raise ValueError('HM42_DEVICE_ID must be six hexadecimal digits')
+device_name='HM42-'+device_id
 def run(tool,*args):
     args=[str(a).replace('\\','/') for a in args]
     p=subprocess.run([tools/('arm-none-eabi-'+tool+'.exe'),*args],capture_output=True)
@@ -26,7 +30,7 @@ config.mkdir(exist_ok=True)
 for f in (example/'src/config').glob('*.h'):
     t=f.read_text(encoding='utf-8-sig')
     if f.name=='user_config.h':
-        t=t.replace('DLG-PRPH','HM42-CLOCK').replace('MS_TO_BLESLOTS(687.5)','MS_TO_BLESLOTS(350)').replace('// 687.5ms','// 350ms')
+        t=t.replace('DLG-PRPH',device_name).replace('.max_mtu = 23,','.max_mtu = 183,')
         t=t.replace('ARCH_SLEEP_OFF','ARCH_EXT_SLEEP_ON')
         a=t.index('#define USER_ADVERTISE_DATA ')
         b=t.index('#define USER_ADVERTISE_DATA_LEN',a)
@@ -70,7 +74,7 @@ def compile_file(f):
     (out/(f.stem+'.err')).write_text(msg)
     return obj,msg
 def main():
-    subprocess.run([sys.executable,'prompt.py'],check=True)
+    subprocess.run([sys.executable,'prompt.py',device_name],check=True)
     if not Path('../calendar/hmtime.inc').exists(): subprocess.run(['pwsh','-File','../calendar/build.ps1'],check=True)
     with ThreadPoolExecutor(6) as pool:results=list(pool.map(compile_file,sources))
     errors=[msg for obj,msg in results if not obj]
@@ -90,4 +94,5 @@ def main():
     sp,pc=struct.unpack_from('<II',image)
     assert 0x07fc9000<=sp<0x07fd7000 and 0x07fc0110<pc<0x07fc0000+len(image) and pc&1,(hex(sp),hex(pc))
     print(run('size','out/hm42.elf'),hex(sp),hex(pc),len(image))
+    if len(image)>49088: raise ValueError('Image does not fit the secondary slot')
 if __name__=='__main__':main()

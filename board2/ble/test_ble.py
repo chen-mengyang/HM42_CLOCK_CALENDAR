@@ -1,10 +1,11 @@
 """Test the same 12-byte GATT transaction as the local web page."""
-import asyncio,sys,datetime
+import asyncio,sys,datetime,os
 from bleak import BleakScanner, BleakClient
 def uuid(x):return f'0000ff0{x}-0000-1000-8000-00805f9b34fb'
 async def run():
-    d=await BleakScanner.find_device_by_filter(lambda d,a: a.local_name=='HM42-CLOCK' and uuid(0) in a.service_uuids,timeout=12)
-    if not d:raise SystemExit('HM42-CLOCK not seen')
+    name='HM42-'+os.environ.get('HM42_DEVICE_ID','CLOCK').upper()
+    d=await BleakScanner.find_device_by_filter(lambda d,a: a.local_name==name and uuid(0) in a.service_uuids,timeout=12)
+    if not d:raise SystemExit(name+' not seen')
     print('Discovered',d)
     if '--scan' in sys.argv:return
     async with BleakClient(d,timeout=16,winrt={'use_cached_services':False}) as c:
