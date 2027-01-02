@@ -10,4 +10,4 @@
 | [fw](fw/) | 墨水屏、SPI Flash 和主控底层驱动 |
 | [refs/HMCLOCK](https://github.com/tpunix/HMCLOCK/tree/0d1a576da2365b7fc1efa0d9e4174b784282152a) | 固定版本的日历算法和字库，通过 Git 子模块获取 |
 
-需要打印外壳或核对装配间隙时，请查看[打印件和装配图](../enclosure/)。
+制作后置 Type-C 外壳时，请查看 [V2 打印件、STEP 模型和装配尺寸](../enclosure/)。

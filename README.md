@@ -2,24 +2,30 @@
 
 一块 **4.2 英寸黑白红电子价签**，校时后可以断开蓝牙，每天自动翻页。想换张照片时，用兼容的蓝牙客户端传一张图，整块屏幕就成了相框。
 
-**[第一次复刻](code/replicate.md)　·　[固件源码](code/board2/ble/)　·　[实测接线](code/board2/README.md#实测配置)　·　[外壳 STL](enclosure/)　·　[装配图](enclosure/layout.svg)**
+**[第一次复刻](code/replicate.md)　·　[固件源码](code/board2/ble/)　·　[实测接线](code/board2/README.md#实测配置)　·　[打印 STL](enclosure/rear-typec-v2/STL/)　·　[改模 STEP](enclosure/rear-typec-v2/STEP/)　·　[整机外壳装配](enclosure/rear-typec-v2/Assembly/HM42-assembled.step)**
 
 ![HM42 三维演示，月历切换为黑白红相框，再展开外壳、屏幕与主控板](code/media/hm42.gif)
 
-*三维演示已加速。外壳沿用仓库里的三份 STL，内部器件按参考尺寸建模。*
+*三维演示已加速，画面使用早期侧面开孔的外壳。新版的按键和充电口位置请看 [V2 后盖尺寸图](enclosure/rear-typec-v2/HM42-dimensions.png)。*
 
-HM42 turns a 4.2-inch electronic shelf label into a Bluetooth LE e-paper calendar and photo frame. This repo includes DA14585 firmware, the tested pinout and a three-piece 3D-printable enclosure.
+HM42 turns a 4.2-inch electronic shelf label into a Bluetooth LE e-paper calendar and photo frame. This repo includes DA14585 firmware, the tested pinout and a [rear USB-C enclosure](enclosure/) with printable STL files and editable STEP solids.
+
+## V2 外壳改为背面充电
+
+主壳侧面已封平。后盖按键孔和内侧导向座向中间移了 **5 mm**，Type-C 口开在新按键孔正下方。带保护的 TP4056 模块贴着主壳内底面放置，充电线从背面水平插入。
+
+充电口按参考模块设计，尚未实物试装。建议先用 [22 mm 宽的试装件](enclosure/rear-typec-v2/Test/04-port-test.stl) 检查母座高度和插头能否插到底，再按 [外壳清单](enclosure/) 打印三件成品。
 
 ## 先从哪里开始
 
 | 你手上有 | 建议先做 | 对应文件 |
 | --- | --- | --- |
-| 3D 打印机 | 按毫米、100% 比例分别导入前框、后盖和按键帽，先试合空壳 | [打印尺寸与间隙](enclosure/README.md) |
+| 3D 打印机 | 按毫米、100% 比例导入前框与主壳、后盖和按键帽，先试合空壳 | [打印与试装](enclosure/rear-typec-v2/) |
 | 一块电子价签 | 核对 DA14585、512 KiB SPI Flash、400 × 300 三色屏和实际引脚 | [板型和接线表](code/board2/README.md#实测配置) |
 | 已经运行 HM42 固件的设备 | 用带蓝牙的电脑下载校时网页，打开后选择同名设备 | [网页校时步骤](code/replicate.md#2-已有设备体验网页蓝牙校时) |
 | 开发环境 | 构建固件或按 FF00 服务协议连接自己的客户端 | [构建与验证](#构建与验证) · [BLE 数据格式](code/board2/ble/README.md#ble-数据格式) |
 
-**公开范围**　[代码](code/)包含固件源码、驱动、蓝牙协议和网页校时工具。[外壳](enclosure/)包含三份 STL 和装配参考图。主板原理图、PCB 工程和配套小程序源码未包含在本仓库。网页只做校时，传照片和编辑日程需要兼容客户端。
+**公开范围**　[代码](code/)包含固件源码、驱动、蓝牙协议和网页校时工具。[外壳](enclosure/)包含三件成品及充电口试装件的 STL 和 STEP、外壳装配 STEP 和尺寸图。主板原理图、PCB 工程和配套小程序源码未包含在本仓库。网页只做校时，传照片和编辑日程需要兼容客户端。
 
 ## 日历和相框
 
